@@ -573,9 +573,11 @@ token is `blank-title`, as `import` reports the same title. `edit --title`,
 a weekday name such as `friday`, alone or with a time (`friday@9pm`), or an
 English phrase such as `next monday`, which Things reads itself. An RFC3339 timestamp keeps its wall-clock time and ignores its
 offset: `2026-05-01T09:00:00+05:00` sets a 09:00 reminder in your local
-time, not the local time of 09:00 at +05:00. `--deadline` accepts a
-`YYYY-MM-DD` date or an English phrase such as `next friday`; the `--when`
-keywords, such as `today`, are rejected. A 12-hour time on its own is
+time, not the local time of 09:00 at +05:00. The seconds may be left
+off (`2026-05-01T09:00Z`, `2026-05-01T09:00+05:00`). `--deadline` accepts a
+`YYYY-MM-DD` date, a timestamp in the same forms (reduced to its date), or
+an English phrase such as `next friday`; the `--when` keywords, such as
+`today`, are rejected. A 12-hour time on its own is
 sent to Things as `HH:MM` (`6pm` as `18:00`, `9:30PM` as `21:30`), the
 form Things was measured with, and is read back like one. A date, `today`
 or `tomorrow` with a time after the `@` is sent as the measured

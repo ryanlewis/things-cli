@@ -395,13 +395,17 @@ func NormalizeDeadline(s string) (string, error) {
 	return v, nil
 }
 
-var iso8601Layouts = [...]string{time.RFC3339Nano, time.RFC3339}
+// iso8601Layouts are the timestamps parseISO8601 takes: RFC3339, and the
+// ISO 8601 form with minutes but no seconds before its Z or offset
+// (2026-05-01T09:30Z), which the --when refusal offers as
+// YYYY-MM-DDTHH:MM[:SS] with an optional Z or offset.
+var iso8601Layouts = [...]string{time.RFC3339Nano, time.RFC3339, "2006-01-02T15:04Z07:00"}
 
 func parseISO8601(s string) (time.Time, bool) {
-	// All accepted layouts have `YYYY-MM-DDTHH:MM:SS` as a prefix; cheap byte
-	// checks let the common non-ISO inputs (keywords, dates, NL phrases) skip
-	// the time.Parse failures.
-	if len(s) < 20 || s[4] != '-' || s[7] != '-' || s[10] != 'T' {
+	// All accepted layouts have `YYYY-MM-DDTHH:MM` and a Z or an offset; cheap
+	// byte checks let the common non-ISO inputs (keywords, dates, NL phrases)
+	// skip the time.Parse failures.
+	if len(s) < 17 || s[4] != '-' || s[7] != '-' || s[10] != 'T' {
 		return time.Time{}, false
 	}
 	for _, layout := range iso8601Layouts {
