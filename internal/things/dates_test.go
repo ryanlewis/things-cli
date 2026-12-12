@@ -42,6 +42,11 @@ func TestNormalizeWhen(t *testing.T) {
 		{"noon", "noon"},
 		{"2026-03-10T14:30:00Z", "2026-03-10@14:30"},
 		{"2026-03-10T14:30:00+02:00", "2026-03-10@14:30"},
+		// Minutes with no seconds, as the refusal message offers
+		// (YYYY-MM-DDTHH:MM[:SS] with an optional Z or offset).
+		{"2026-03-10T14:30Z", "2026-03-10@14:30"},
+		{"2026-03-10T14:30+02:00", "2026-03-10@14:30"},
+		{"2026-03-10T14:30-05:30", "2026-03-10@14:30"},
 	}
 	for _, c := range cases {
 		got, err := NormalizeWhen(c.in)
@@ -77,6 +82,8 @@ func TestNormalizeDeadline(t *testing.T) {
 		{"  ", ""},
 		{"2026-05-01", "2026-05-01"},
 		{"2026-03-10T14:30:00Z", "2026-03-10"},
+		{"2026-03-10T14:30Z", "2026-03-10"},
+		{"2026-03-10T14:30+02:00", "2026-03-10"},
 		{"next friday", "next friday"},
 	}
 	for _, c := range cases {
@@ -102,6 +109,7 @@ func TestParseListDate(t *testing.T) {
 		{"  2026-05-09  ", 2026, time.May, 9},
 		{"2026-03-10T14:30:00Z", 2026, time.March, 10},
 		{"2026-03-10T14:30:00+02:00", 2026, time.March, 10},
+		{"2026-03-10T14:30Z", 2026, time.March, 10},
 	}
 	for _, c := range cases {
 		got, err := ParseListDate("on", c.in)
