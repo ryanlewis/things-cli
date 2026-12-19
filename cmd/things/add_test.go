@@ -946,6 +946,47 @@ func TestEditNoClosedNoteInPlace(t *testing.T) {
 	}
 }
 
+// A to-do the edit itself completes or cancels, filed into a closed project,
+// leaves the project closed, as an import that does the same does: the
+// "reopen it" note would be false, so it is left out. The trashed note still
+// applies, since Things files into the Trash whatever the to-do's status.
+func TestEditClosingMoveNoReopenNote(t *testing.T) {
+	const reopen = `note: "Shelved" is completed; Things will file into it and reopen it`
+	cases := []struct {
+		name string
+		args []string
+		want string
+	}{
+		{"listComplete", []string{"edit", "one-1", "--list", "Shelved", "--complete"}, ""},
+		{"listCancel", []string{"edit", "one-1", "--list", "Shelved", "--cancel"}, ""},
+		{"listUUIDComplete", []string{"edit", "one-1", "--list", "proj-done", "--complete"}, ""},
+		{"listIDCancel", []string{"edit", "one-1", "--list", "Elsewhere", "--list-id", "proj-done", "--cancel"}, ""},
+		{"listOpen", []string{"edit", "one-1", "--list", "Shelved"}, reopen},
+		{"trashedComplete", []string{"edit", "one-1", "--list", "proj-bin", "--complete"},
+			`note: "Binned" is in the Trash; Things will file into it there`},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			database, sqlDB := seedWritable(t)
+			fx := dbtest.NewFixture(t, sqlDB)
+			fx.Project("proj-done", "Shelved", 5, dbtest.Completed(model.TimeToUnix(testNow)))
+			fx.Project("proj-bin", "Binned", 6, dbtest.Trashed())
+			stubExecDropping(t)
+
+			_, stderr, _ := runStreams(t, database, append([]string{"--no-verify"}, tc.args...)...)
+			if tc.want == "" {
+				if strings.Contains(stderr, "reopen it") {
+					t.Errorf("stderr = %q, want no reopen note", stderr)
+				}
+				return
+			}
+			if !strings.Contains(stderr, tc.want) {
+				t.Errorf("stderr = %q, want %q", stderr, tc.want)
+			}
+		})
+	}
+}
+
 // A completed project reached by uuid gets the "is completed" note whichever
 // flag carries the uuid, --list-id alone or beside a --list title, which
 // Things passes over for the list-id.

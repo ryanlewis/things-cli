@@ -206,7 +206,7 @@ func (c *EditCmd) checkMove(d *Deps, database *db.DB, task *model.Task) bool {
 	// changes at most its heading, and Things files it nowhere new.
 	inList := filedIn(task, target.UUID)
 	if target.UUID != "" && !inList {
-		noteTarget(d, list, "lists", target)
+		noteTarget(d, list, "lists", target, c.reopensTarget())
 	}
 	switch {
 	case target.UUID != "" && found:
@@ -271,7 +271,14 @@ func (c *EditCmd) noteListID(d *Deps, database *db.DB, task *model.Task) {
 	if filedIn(task, t.UUID) {
 		return
 	}
-	noteTarget(d, *c.ListID, "lists", t)
+	noteTarget(d, *c.ListID, "lists", t, c.reopensTarget())
+}
+
+// reopensTarget reports whether moving the to-do into a closed project
+// reopens it. Measured in Things 3, a to-do the write completes or cancels
+// itself leaves the project closed, as import already notes (destResolver).
+func (c *EditCmd) reopensTarget() bool {
+	return !c.Complete && !c.Cancel
 }
 
 // knownHeadingID reports whether id names a heading Things can find for

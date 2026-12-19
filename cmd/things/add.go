@@ -108,14 +108,15 @@ func resolveAddTarget(d *Deps, listp, headingp *string) (db.Target, createdDest)
 		fmt.Fprintf(d.errOut(), "warning: %s\n", noHeading(listName(list, target), heading, "add the to-do there without a heading"))
 	}
 	*listp, *headingp = list, heading
-	noteTarget(d, list, "lists", target)
+	noteTarget(d, list, "lists", target, true)
 	return target, addDest(target)
 }
 
 // noteTarget says on stderr when Things will file into a list the user may
-// not expect, though it is where ref leads (see targetNotes).
-func noteTarget(d *Deps, ref, kind string, t db.Target) {
-	for _, note := range targetNotes(ref, kind, t, true) {
+// not expect, though it is where ref leads (see targetNotes). reopens is
+// targetNotes', false for a write that closes the item itself.
+func noteTarget(d *Deps, ref, kind string, t db.Target, reopens bool) {
+	for _, note := range targetNotes(ref, kind, t, reopens) {
 		fmt.Fprintf(d.errOut(), "note: %s\n", note)
 	}
 }

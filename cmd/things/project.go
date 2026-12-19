@@ -55,7 +55,7 @@ func (c *ProjectAddCmd) Run(d *Deps) error {
 		params.Area, params.AreaID = "", target.UUID
 	}
 	if target.UUID != "" {
-		noteTarget(d, params.Area, "areas", target)
+		noteTarget(d, params.Area, "areas", target, true)
 	}
 	return applyAdd(d, model.TypeProject, c.Title, dest, c.When, when, func() error {
 		return things.AddProject(params)
@@ -144,7 +144,7 @@ func (c *ProjectEditCmd) checkOwn(d *Deps, database *db.DB, task *model.Task) bo
 	}
 	moves := target.UUID != "" && target.UUID != task.AreaUUID
 	if moves {
-		noteTarget(d, *c.Area, "areas", target)
+		noteTarget(d, *c.Area, "areas", target, true)
 	}
 	if target.ByUUID {
 		id := target.UUID
