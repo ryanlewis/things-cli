@@ -50,7 +50,7 @@ func PrintAgentBrief(w io.Writer, b AgentBrief) error {
 		fmt.Fprintf(&s, "- Heading: %s\n", singleLine(t.HeadingTitle))
 	}
 	if len(t.Tags) > 0 {
-		fmt.Fprintf(&s, "- Tags: %s\n", strings.Join(t.Tags, ", "))
+		fmt.Fprintf(&s, "- Tags: %s\n", singleLine(strings.Join(t.Tags, ", ")))
 	}
 	fmt.Fprintf(&s, "- When: %s\n", whenText(t))
 	if t.Deadline != nil {
