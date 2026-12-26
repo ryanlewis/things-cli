@@ -227,3 +227,50 @@ func TestListFilterRefusesWrongKindUUID(t *testing.T) {
 		})
 	}
 }
+
+// A name given as an argument beside --project used to be dropped, so an
+// unquoted `--project Ship it` listed the project "Ship", or nothing at all,
+// and exited 0.
+func TestRunListRefusesArgumentBesideProject(t *testing.T) {
+	for name, args := range map[string][]string{
+		"unquoted name":     {"--project", "Ship", "it"},
+		"second project":    {"--project", "Ship it", "Weekly review"},
+		"list command":      {"list", "--project", "Ship", "it"},
+		"view after a name": {"--project", "Ship", "it", "anytime"},
+		"second view":       {"anytime", "today", "--project", "Ship it"},
+		"json":              {"--json", "--project", "Ship", "it"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			stdout, _, err := runStreams(t, seedRepeatingProjectDB(t), args...)
+			if err == nil {
+				t.Fatalf("run %q: no error, printed %q", args, stdout)
+			}
+			if !strings.Contains(err.Error(), "unexpected argument") {
+				t.Errorf("err = %v, want the argument refused", err)
+			}
+			if stdout != "" {
+				t.Errorf("stdout = %q, want nothing listed", stdout)
+			}
+		})
+	}
+}
+
+// A view beside --project, on either side of it, is not a stray argument, and
+// neither is a blank one, such as an unset view variable in a script.
+func TestRunListAcceptsViewBesideProject(t *testing.T) {
+	for name, args := range map[string][]string{
+		"view first":     {"anytime", "--project", "Ship it"},
+		"view last":      {"--project", "Ship it", "anytime"},
+		"blank argument": {"", "--project", "Ship it"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			stdout, _, err := runStreams(t, seedRepeatingProjectDB(t), args...)
+			if err != nil {
+				t.Fatalf("run %q: %v", args, err)
+			}
+			if !strings.Contains(stdout, "Inside a real one") {
+				t.Errorf("stdout = %q, want the project's to-do", stdout)
+			}
+		})
+	}
+}
