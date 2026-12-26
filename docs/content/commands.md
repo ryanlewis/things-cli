@@ -728,8 +728,9 @@ warning: --heading "Later" needs --list or --list-id, as the to-do is not in a p
 When the move files the to-do somewhere new, `edit` notes the same things
 `add` does: several lists sharing the title and which one Things will use,
 or a closed or trashed project. Things moves a to-do into a closed project,
-logged or not, and reopens it, and into a trashed one by UUID, which stays
-in the Trash. A project wins over an area of the same title. `--heading` on
+logged or not, and reopens it, unless the same edit passes `--complete` or
+`--cancel`, which leaves the project closed and drops the "reopen it" note;
+into a trashed one by UUID, it stays in the Trash. A project wins over an area of the same title. `--heading` on
 its own moves the to-do under that heading even when its project is logged
 or trashed, and leaves the project closed.
 
