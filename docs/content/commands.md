@@ -318,7 +318,10 @@ view and the filter applies within it, with the view named in the output.
 `--project` given the UUID of a to-do, a heading or an area is refused as
 `not a project`, and `--area` (on `things projects` too) given the UUID of a
 project, a to-do or a heading as `not an area`, naming the command that takes
-it, rather than listing nothing. Space around a UUID is ignored:
+it, rather than listing nothing. Space around a UUID is ignored. Quote a
+project name that has spaces: with `--project` given, any other argument but a
+view is refused, so `things -p Launch v2` is an error rather than a listing of
+`Launch`:
 
 ```sh
 things -p "Launch v2"                # every open task in the project, plus those closed today

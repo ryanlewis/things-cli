@@ -47,8 +47,15 @@ func (c *ListCmd) Run(kctx *kong.Context, d *Deps) error {
 		explicitView = true
 		args = args[1:]
 	}
-	if project == "" && len(args) > 0 {
-		project = strings.Join(args, " ")
+	// Arguments left after the view are a project name. With --project given
+	// too, they are most often the rest of a name typed without quotes
+	// (`--project Ship it`), so refuse them rather than list a project the
+	// user did not name. Blank ones, such as an unset variable in a script,
+	// name nothing.
+	if rest := strings.Join(args, " "); project == "" {
+		project = rest
+	} else if strings.TrimSpace(rest) != "" {
+		return fmt.Errorf("unexpected argument %q: --project %q already names the project; put quotes round a name that has spaces", rest, project)
 	}
 
 	// A filter names what to list, so on its own it covers every open task
