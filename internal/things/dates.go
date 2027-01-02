@@ -54,7 +54,10 @@ func NormalizeWhen(s string) (string, error) {
 		return t.Format(whenDateTimeLayout), nil
 	}
 	for _, layout := range whenLocalLayouts {
-		if t, err := time.ParseInLocation(layout, v, time.Local); err == nil {
+		// Parsed as UTC, which has every wall-clock time: in time.Local one
+		// that a daylight-saving change skips comes out as another time,
+		// and can land on the day before.
+		if t, err := time.Parse(layout, v); err == nil {
 			return t.Format(whenDateTimeLayout), nil
 		}
 	}
