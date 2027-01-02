@@ -106,7 +106,10 @@ func parseWhen(value string) (f whenForm, ok bool) {
 		f = whenForm{kind: whenDateClock, clock: clock}
 		datePart = v[:10]
 	}
-	if f.date, err = time.ParseInLocation("2006-01-02", datePart, time.Local); err != nil {
+	// Only the day is read from it, so it is parsed as UTC: in time.Local a
+	// day whose midnight a daylight-saving change skips comes out as the day
+	// before.
+	if f.date, err = time.Parse("2006-01-02", datePart); err != nil {
 		return whenForm{}, false
 	}
 	return f, true

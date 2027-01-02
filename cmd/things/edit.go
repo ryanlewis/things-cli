@@ -610,7 +610,8 @@ func deadlineUnchanged(value string, current *model.ThingsDate) bool {
 	if v == "" {
 		return current == nil
 	}
-	date, err := time.ParseInLocation("2006-01-02", v, time.Local)
+	// Parsed as UTC for the day alone, as parseWhen does.
+	date, err := time.Parse("2006-01-02", v)
 	return err == nil && current != nil && *current == model.ThingsDateFromTime(date)
 }
 

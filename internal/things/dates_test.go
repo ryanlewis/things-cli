@@ -322,3 +322,27 @@ func TestParseListDateSkippedMidnight(t *testing.T) {
 		}
 	}
 }
+
+// A --when date and time with no offset names a wall-clock time, and is sent
+// as that time even where a daylight-saving change skips it. Read in local
+// time, midnight on 6 Sep 2026 in Santiago came out as 23:00 on the 5th.
+func TestNormalizeWhenSkippedLocalTime(t *testing.T) {
+	old := time.Local
+	t.Cleanup(func() { time.Local = old })
+
+	for _, tc := range []struct{ zone, in, want string }{
+		{"America/Santiago", "2026-09-06T00:00:00", "2026-09-06@00:00"},
+		{"America/Santiago", "2026-09-06T00:30", "2026-09-06@00:30"},
+		{"America/New_York", "2026-03-08T02:30", "2026-03-08@02:30"},
+		{"Europe/London", "2026-03-29T01:30:00", "2026-03-29@01:30"},
+	} {
+		loc, err := time.LoadLocation(tc.zone)
+		if err != nil {
+			t.Skipf("no tzdata: %v", err)
+		}
+		time.Local = loc
+		if got, err := NormalizeWhen(tc.in); err != nil || got != tc.want {
+			t.Errorf("%s: NormalizeWhen(%q) = %q, %v; want %q", tc.zone, tc.in, got, err, tc.want)
+		}
+	}
+}
